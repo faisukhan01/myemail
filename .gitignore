@@ -33,3 +33,7 @@ prisma/dev.db-journal
 # local logs
 dev-server.log
 *.log
+
+# zcode sites preview (local only, never committed)
+.zcode-site/
+.zcode-site.json
