@@ -190,8 +190,8 @@ export function CampaignForm({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="c-from">From email *</Label>
-            <Input id="c-from" type="email" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="jane@yourdomain.com" />
-            <p className="text-xs text-muted-foreground">Must be verified in your Resend account.</p>
+            <Input id="c-from" type="email" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="you@gmail.com" />
+            <p className="text-xs text-muted-foreground">Gmail SMTP mode: use your own Gmail address. Resend mode: use an address on a domain verified in Resend.</p>
           </div>
         </CardContent>
       </Card>

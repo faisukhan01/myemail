@@ -19,7 +19,7 @@ const FEATURES = [
     icon: Zap,
     title: "Automation",
     description:
-      "An hourly cron sends due emails through Resend, schedules the next step, and stops the sequence the moment a lead replies.",
+      "An hourly trigger sends due emails through your connected sender (Gmail SMTP or Resend), schedules the next step, and stops the sequence the moment a lead replies.",
   },
 ];
 

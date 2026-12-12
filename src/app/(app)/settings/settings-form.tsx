@@ -64,7 +64,8 @@ export function SettingsForm({
         <CardHeader>
           <CardTitle className="text-base">Sender identity</CardTitle>
           <CardDescription>
-            Used as the default when creating campaigns. The from email must be verified in Resend —
+            Used as the default when creating campaigns. Gmail SMTP mode: use your own Gmail address
+            (it must match GMAIL_USER). Resend mode: the address must be on a domain verified in Resend —
             for testing you can use <code className="rounded bg-secondary/60 px-1 py-0.5 text-xs">onboarding@resend.dev</code>,
             which only delivers to your own account email.
           </CardDescription>
