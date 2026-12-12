@@ -1,0 +1,28 @@
+name: LeadPilot hourly trigger
+
+on:
+  schedule:
+    # Hourly — Vercel Hobby only allows once-per-day crons, so this GitHub
+    # Actions workflow calls the same endpoint instead.
+    - cron: "0 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: leadpilot-cron
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger sequence engine
+        run: |
+          if [ -z "${{ secrets.VERCEL_URL }}" ]; then
+            echo "VERCEL_URL secret not set yet — skipping run."
+            exit 0
+          fi
+          curl -sS -m 55 -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.VERCEL_URL }}/api/cron/sequence"

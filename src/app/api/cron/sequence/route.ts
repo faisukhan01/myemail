@@ -4,7 +4,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Hourly automation endpoint hit by Vercel Cron (vercel.json).
+ * Automation endpoint hit by Vercel Cron (daily, see vercel.json) and by the
+ * GitHub Actions hourly trigger (.github/workflows/leadpilot-cron.yml) — safe
+ * to call repeatedly; the engine never double-sends (nextSendAt moves forward
+ * and the daily cap is recomputed from EmailLog on every run).
  * Protected with "Authorization: Bearer <CRON_SECRET>".
  */
 async function handle(request: Request) {
