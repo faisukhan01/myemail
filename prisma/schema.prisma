@@ -1,0 +1,143 @@
+// LeadPilot — Prisma schema (SQLite dialect, runs on Turso/libSQL via driver adapter)
+// NOTE: SQLite does not support Prisma enums, so statuses are plain strings
+// validated with zod (see src/lib/constants.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: this Turso database also hosts tables from other projects, so every
+// LeadPilot table is mapped to an "lp_" prefix to avoid any collision.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  setting      Setting?
+
+  @@map("lp_user")
+}
+
+model Setting {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senderName String
+  fromEmail  String
+  dailyCap   Int      @default(40)
+  updatedAt  DateTime @updatedAt
+
+  @@map("lp_setting")
+}
+
+model Lead {
+  id           String    @id @default(cuid())
+  ownerName    String?
+  businessName String
+  niche        String?
+  city         String?
+  country      String?
+  email        String?
+  phone        String?
+  website      String?
+  sourceUrl    String?
+  notes        String?
+  status       String    @default("NEW")
+  bouncedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  enrollments  CampaignEnrollment[]
+  emailLogs    EmailLog[]
+  activities   Activity[]
+
+  @@index([status])
+  @@index([businessName])
+
+  @@map("lp_lead")
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  senderName  String
+  fromEmail   String
+  status      String   @default("DRAFT") // DRAFT | ACTIVE | PAUSED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  steps       SequenceStep[]
+  enrollments CampaignEnrollment[]
+  emailLogs   EmailLog[]
+
+  @@map("lp_campaign")
+}
+
+model SequenceStep {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  stepNo     Int
+  delayDays  Int      @default(0)
+  subject    String
+  body       String
+
+  @@unique([campaignId, stepNo])
+
+  @@map("lp_sequence_step")
+}
+
+model CampaignEnrollment {
+  id          String    @id @default(cuid())
+  leadId      String
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  campaignId  String
+  campaign    Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  currentStep Int       @default(1)
+  nextSendAt  DateTime?
+  status      String    @default("ACTIVE") // ACTIVE | COMPLETED | STOPPED
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([leadId, campaignId])
+  @@index([campaignId, status])
+  @@index([nextSendAt])
+
+  @@map("lp_campaign_enrollment")
+}
+
+model EmailLog {
+  id         String    @id @default(cuid())
+  leadId     String
+  lead       Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  stepNo     Int?
+  subject    String
+  status     String    @default("SENT") // SENT | FAILED
+  error      String?
+  sentAt     DateTime  @default(now())
+
+  @@index([leadId])
+  @@index([sentAt])
+
+  @@map("lp_email_log")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      String // CREATED | IMPORTED | STATUS_CHANGED | EMAIL_SENT | EMAIL_FAILED | NOTE | ENROLLED
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+
+  @@map("lp_activity")
+}
